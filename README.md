@@ -53,6 +53,14 @@ The 30B MoE model needs about 62 GB of weights, which fits on a **single** MI300
    - Web UI: `python app.py --share`
    - Benchmark: `python eval.py` (writes `results.md`)
 
+### Hosted fallback (no AMD GPU available)
+The same agent can run on any PC against Groq's hosted Qwen3 (`qwen/qwen3.8-27b`):
+```powershell
+setx GROQ_API_KEY "gsk_..."     # once, then open a new terminal
+./demo_groq.ps1                 # opens the Gradio UI at http://127.0.0.1:7860
+```
+The primary target is still vLLM on the MI300X. The benchmark in `results.md` was run there.
+
 ### Configuration (environment variables)
 | Variable | Default |
 |---|---|
@@ -61,6 +69,7 @@ The 30B MoE model needs about 62 GB of weights, which fits on a **single** MI300
 | `MODEL_NAME` | `Qwen3-30B-A3B` |
 | `MAX_REQUESTS` | `20` |
 | `LOCAL_TIMEZONE` | `UTC` |
+| `PROVIDER` | `vllm` (or `groq`) |
 
 ## Files
 | File | Purpose |

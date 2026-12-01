@@ -42,8 +42,17 @@ API_KEY = os.getenv("OPENAI_API_KEY", "abc-123")
 MODEL_NAME = os.getenv("MODEL_NAME", "Qwen3-30B-A3B")
 MAX_REQUESTS = int(os.getenv("MAX_REQUESTS", "20"))
 LOCAL_TIMEZONE = os.getenv("LOCAL_TIMEZONE", "UTC")
+# "vllm" (default, local AMD GPU) or "groq" (hosted fallback, needs GROQ_API_KEY)
+PROVIDER = os.getenv("PROVIDER", "vllm").lower()
+if PROVIDER == "groq":
+    API_KEY = os.getenv("GROQ_API_KEY", API_KEY)
 
 SEARCH_URL = "https://html.duckduckgo.com/html/?q="
+
+# Reading budget. The local MI300X has a huge KV cache, while hosted free tiers
+# have small tokens-per-minute limits, so read less per page there.
+MAX_PAGES = 3 if PROVIDER == "groq" else 8
+FETCH_CHARS = 2500 if PROVIDER == "groq" else 5000
 
 SYSTEM_PROMPT = f"""You are WebScout, a precise web information retrieval agent.
 Your job: understand the user's natural-language request, navigate websites,
@@ -58,7 +67,8 @@ Procedure:
    fetching {SEARCH_URL}<url-encoded query> and pick the most relevant result.
 2. Read the page. If the answer is not there, follow the MOST relevant links
    (navigation, docs, "about", "pricing", "release notes"...) and fetch them.
-   Visit at most 8 pages in total.
+   Visit at most {MAX_PAGES} pages in total.
+   Always call fetch with max_length={FETCH_CHARS}.
 3. If a page is truncated, call fetch again with start_index to read the next chunk.
 4. Answer ONLY from content you actually fetched. Never invent facts, numbers or URLs.
 5. If the information cannot be found, say so clearly and report what you checked.
@@ -85,8 +95,16 @@ class AgentResult:
 
 def build_agent() -> Agent:
     """Create the WebScout agent connected to the local vLLM endpoint."""
-    provider = OpenAIProvider(base_url=BASE_URL, api_key=API_KEY)
-    model = OpenAIChatModel(MODEL_NAME, provider=provider)
+    if PROVIDER == "groq":
+        # Hosted fallback (Groq's API is not 100% OpenAI-schema compatible).
+        from pydantic_ai.models.groq import GroqModel
+        from pydantic_ai.providers.groq import GroqProvider
+
+        model = GroqModel(MODEL_NAME, provider=GroqProvider(api_key=API_KEY))
+    else:
+        # Default: local vLLM (OpenAI-compatible) on the AMD MI300X.
+        provider = OpenAIProvider(base_url=BASE_URL, api_key=API_KEY)
+        model = OpenAIChatModel(MODEL_NAME, provider=provider)
 
     fetch_server = MCPServerStdio(
         sys.executable, args=["-m", "mcp_server_fetch", "--ignore-robots-txt"]
@@ -103,9 +121,18 @@ def build_agent() -> Agent:
     )
 
 
+RUNTIME_LABEL = (
+    f"{MODEL_NAME} via Groq API (hosted fallback)"
+    if PROVIDER == "groq"
+    else f"{MODEL_NAME} on vLLM · AMD Instinct MI300X"
+)
+
+
 def _clean(text: str) -> str:
-    """Remove Qwen3 <think> blocks and surrounding whitespace."""
-    return _THINK_RE.sub("", text or "").strip()
+    """Remove Qwen3 <think> blocks and any preamble before 'Answer:'."""
+    text = _THINK_RE.sub("", text or "").strip()
+    idx = text.find("Answer:")
+    return text[idx:] if idx > 0 else text
 
 
 def _extract_steps(messages) -> list[str]:

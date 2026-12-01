@@ -1,4 +1,4 @@
-pydantic-ai-slim[mcp,openai]==1.65.0
+pydantic-ai-slim[mcp,openai,groq]==1.65.0
 mcp-server-fetch
 mcp-server-time
 gradio

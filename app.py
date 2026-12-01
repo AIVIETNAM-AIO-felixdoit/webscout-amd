@@ -10,7 +10,7 @@ import argparse
 
 import gradio as gr
 
-from web_agent import MODEL_NAME, ask, build_agent
+from web_agent import RUNTIME_LABEL, ask, build_agent
 
 AGENT = build_agent()
 
@@ -30,7 +30,7 @@ async def run(question: str, url: str):
         return "Please enter a question.", ""
     r = await ask(question, url, AGENT)
     trace = "\n".join(f"{i}. `{s}`" for i, s in enumerate(r.steps, 1)) or "_no tool calls_"
-    trace += f"\n\n**{len(r.steps)} tool calls · {r.seconds:.1f}s · model: {MODEL_NAME} on AMD MI300X**"
+    trace += f"\n\n**{len(r.steps)} tool calls · {r.seconds:.1f}s · {RUNTIME_LABEL}**"
     answer = f"**Error:** {r.error}" if r.error else r.answer
     return answer, trace
 
@@ -40,7 +40,7 @@ with gr.Blocks(title="WebScout - Web Retrieval Agent") as demo:
         "# WebScout\n"
         "Ask a question in plain language. The agent navigates websites and returns "
         "the exact information with sources.\n\n"
-        "_Qwen3-30B-A3B · vLLM · AMD Instinct MI300X · Pydantic-AI · MCP_"
+        f"_Runtime: {RUNTIME_LABEL} · Pydantic-AI · MCP_"
     )
     with gr.Row():
         with gr.Column(scale=3):
