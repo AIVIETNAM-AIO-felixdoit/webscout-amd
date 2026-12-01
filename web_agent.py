@@ -42,10 +42,15 @@ API_KEY = os.getenv("OPENAI_API_KEY", "abc-123")
 MODEL_NAME = os.getenv("MODEL_NAME", "Qwen3-30B-A3B")
 MAX_REQUESTS = int(os.getenv("MAX_REQUESTS", "20"))
 LOCAL_TIMEZONE = os.getenv("LOCAL_TIMEZONE", "UTC")
-# "vllm" (default, local AMD GPU) or "groq" (hosted fallback, needs GROQ_API_KEY)
+# "vllm"     : self-hosted vLLM on an AMD MI300X (default)
+# "tokenlab" : AMD Token Lab, open models served on AMD GPUs (needs TOKENLAB_API_KEY)
+# "groq"     : hosted fallback (needs GROQ_API_KEY)
 PROVIDER = os.getenv("PROVIDER", "vllm").lower()
 if PROVIDER == "groq":
     API_KEY = os.getenv("GROQ_API_KEY", API_KEY)
+elif PROVIDER == "tokenlab":
+    API_KEY = os.getenv("TOKENLAB_API_KEY", API_KEY)
+    BASE_URL = os.getenv("TOKENLAB_BASE_URL", "https://api.tokenlab.amd.com/v1")
 
 SEARCH_URL = "https://html.duckduckgo.com/html/?q="
 
@@ -121,11 +126,10 @@ def build_agent() -> Agent:
     )
 
 
-RUNTIME_LABEL = (
-    f"{MODEL_NAME} via Groq API (hosted fallback)"
-    if PROVIDER == "groq"
-    else f"{MODEL_NAME} on vLLM · AMD Instinct MI300X"
-)
+RUNTIME_LABEL = {
+    "groq": f"{MODEL_NAME} via Groq API (hosted fallback)",
+    "tokenlab": f"{MODEL_NAME} via AMD Token Lab (AMD GPUs)",
+}.get(PROVIDER, f"{MODEL_NAME} on vLLM · AMD Instinct MI300X")
 
 
 def _clean(text: str) -> str:

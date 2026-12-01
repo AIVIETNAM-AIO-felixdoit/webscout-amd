@@ -10,7 +10,7 @@ import asyncio
 import json
 from pathlib import Path
 
-from web_agent import MODEL_NAME, ask, build_agent, format_result
+from web_agent import RUNTIME_LABEL, ask, build_agent, format_result
 
 HERE = Path(__file__).parent
 
@@ -31,7 +31,7 @@ async def main() -> None:
         )
         details.append(f"### {i}. {'PASS' if ok else 'FAIL'}\n```\n{format_result(r)}\n```")
 
-    summary = f"**{passed}/{len(cases)} passed** - model `{MODEL_NAME}` served by vLLM on AMD Instinct MI300X"
+    summary = f"**{passed}/{len(cases)} passed** - {RUNTIME_LABEL}"
     md = "\n".join(
         [
             "# WebScout evaluation results",

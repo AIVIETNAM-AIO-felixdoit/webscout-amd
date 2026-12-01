@@ -12,11 +12,11 @@ Finding one specific fact on the web often means opening many pages: menus, docs
 The whole stack is open source and self-hosted. Qwen3-30B-A3B is served by vLLM, with native tool calling, on a single AMD Instinct MI300X. The GPU's 192 GB of HBM3 holds the full model plus more than 100 GB of KV cache, which matters for agents whose context grows with every page they read. The project includes a CLI, a Gradio web demo, a notebook, and a small keyword-graded benchmark that covers questions with and without a start URL.
 
 ## Technologies / tags
-AMD Instinct MI300X, ROCm, AMD Developer Cloud, vLLM, Qwen3, Pydantic-AI, MCP, Gradio, Python
+AMD Instinct MI300X, ROCm, AMD Token Lab, vLLM, Qwen3, Pydantic-AI, MCP, Gradio, Python
 
 ## Links to fill in
 - GitHub repo: https://github.com/AIVIETNAM-AIO-felixdoit/webscout-amd
-- Demo URL: <gradio.live link, or "runs in AMD notebook, see video">
+- Demo URL: runs locally via demo_tokenlab.ps1 (see video)
 - Video: <YouTube or Drive link>
 - Slides: <PDF link>
 

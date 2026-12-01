@@ -1,8 +1,10 @@
-# WebScout: Intelligent Web Information Retrieval on AMD MI300X
+# WebScout: Intelligent Web Information Retrieval on AMD GPUs
 
 WebScout is an AI agent built for **AMD AI League Match 4 (Intelligent Web Information Retrieval)**. It takes a request in plain language, navigates websites, and returns the exact information the user asked for. Every answer comes with the URLs it was taken from.
 
-It runs fully on open-source software: **Qwen3-30B-A3B served by vLLM on an AMD Instinct MI300X GPU**. It needs no proprietary API.
+It runs fully on open models served on AMD GPUs. It needs no proprietary API, and it has two runtimes:
+- **Self-hosted:** Qwen3-30B-A3B served by vLLM on an AMD Instinct MI300X. It scored **5/6** on the benchmark (`results_mi300x_vllm.md`).
+- **AMD Token Lab:** Qwen3.8-27B through AMD's OpenAI-compatible API for open models on AMD GPUs. It scored **6/6** (`results.md`), and the live demo uses this runtime.
 
 ## How it works
 
@@ -53,13 +55,15 @@ The 30B MoE model needs about 62 GB of weights, which fits on a **single** MI300
    - Web UI: `python app.py --share`
    - Benchmark: `python eval.py` (writes `results.md`)
 
-### Hosted fallback (no AMD GPU available)
-The same agent can run on any PC against Groq's hosted Qwen3 (`qwen/qwen3.8-27b`):
+### Run from any PC with AMD Token Lab (no GPU needed)
+[AMD Token Lab](https://notebooks.amd.com/tokenlab) serves open models on AMD GPUs through an OpenAI-compatible API.
 ```powershell
-setx GROQ_API_KEY "gsk_..."     # once, then open a new terminal
-./demo_groq.ps1                 # opens the Gradio UI at http://127.0.0.1:7860
+setx TOKENLAB_API_KEY "..."     # once, then open a new terminal
+./demo_tokenlab.ps1             # Gradio UI at http://127.0.0.1:7860 (Qwen3.8-27B)
 ```
-The primary target is still vLLM on the MI300X. The benchmark in `results.md` was run there.
+CLI: set `PROVIDER=tokenlab` and `MODEL_NAME=Qwen3.8-27B`, then use `web_agent.py` or `eval.py` as usual.
+
+There is also a Groq fallback (`demo_groq.ps1`, `PROVIDER=groq`). Its free tier has a 7K tokens/min limit, so the agent reads fewer and shorter pages in that mode.
 
 ### Configuration (environment variables)
 | Variable | Default |
@@ -69,7 +73,7 @@ The primary target is still vLLM on the MI300X. The benchmark in `results.md` wa
 | `MODEL_NAME` | `Qwen3-30B-A3B` |
 | `MAX_REQUESTS` | `20` |
 | `LOCAL_TIMEZONE` | `UTC` |
-| `PROVIDER` | `vllm` (or `groq`) |
+| `PROVIDER` | `vllm` (or `tokenlab`, `groq`) |
 
 ## Files
 | File | Purpose |
@@ -77,8 +81,10 @@ The primary target is still vLLM on the MI300X. The benchmark in `results.md` wa
 | `web_agent.py` | Agent, MCP tools, system prompt, and trace extraction |
 | `app.py` | Gradio demo UI |
 | `eval.py`, `eval_questions.json` | Keyword-graded benchmark, including questions with and without a start URL |
-| `results.md` | Benchmark results on MI300X (5/6 passed) |
+| `results.md` | Benchmark on AMD Token Lab, Qwen3.8-27B (6/6 passed) |
+| `results_mi300x_vllm.md` | Benchmark on self-hosted vLLM, MI300X, Qwen3-30B-A3B (5/6 passed) |
+| `demo_tokenlab.ps1`, `demo_groq.ps1` | One-click demo launchers for Windows |
 | `match4_web_agent.ipynb` | End-to-end notebook for the AMD hackathon environment |
 
 ## Tech
-AMD Instinct MI300X · ROCm · vLLM · Qwen3-30B-A3B · Pydantic-AI · Model Context Protocol (MCP) · Gradio
+AMD Instinct MI300X · ROCm · vLLM · AMD Token Lab · Qwen3 · Pydantic-AI · Model Context Protocol (MCP) · Gradio
