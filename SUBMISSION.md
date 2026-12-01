@@ -23,17 +23,17 @@ AMD Instinct MI300X, ROCm, AMD Token Lab, vLLM, Qwen3, Pydantic-AI, MCP, Gradio,
 ---
 
 ## Demo video script (about 2.5 minutes)
-1. **(0:00–0:20) Problem.** "Finding one specific fact on a website means clicking through menus, docs and search results. WebScout is an AI agent that does that navigation for you."
-2. **(0:20–0:45) Stack.** Show the terminal with vLLM running on the MI300X (the `Application startup complete` line, `rocm-smi`). "Qwen3-30B served by vLLM on an AMD MI300X, Pydantic-AI as the agent framework, and MCP tools for web fetching."
-3. **(0:45–1:30) Demo 1, multi-page navigation.** In the Gradio UI, ask the MCP servers question with the GitHub URL. Point to the trace showing which pages it opened, and to the answer with sources.
-4. **(1:30–2:00) Demo 2, no URL.** Ask "Which company develops the Qwen3 family of models?" with the URL empty. Show that the agent searches first, then opens a result.
-5. **(2:00–2:20) Benchmark.** Show `results.md` with the X/6 passed table.
-6. **(2:20–2:30) Close.** "Fully open-source and self-hosted on AMD. Thank you!"
+1. **(0:00-0:20) Problem.** "Finding one specific fact on a website means clicking through menus, docs and search results. WebScout is an AI agent that does that navigation for you."
+2. **(0:20-0:45) Stack.** Show the GitHub README diagram. "Qwen3 open models served on AMD GPUs, through AMD Token Lab and through vLLM on an MI300X. Pydantic-AI runs the ReAct loop, and MCP tools fetch the web."
+3. **(0:45-1:30) Demo 1, multi-page navigation.** In the Gradio UI, ask the MCP fetch-server question with `https://github.com/modelcontextprotocol/servers`. Point to the trace, where the agent goes from the repo page to the Fetch README, then to the answer with sources.
+4. **(1:30-2:00) Demo 2, no URL.** Ask "Which company develops the Qwen3 family of models?" with the URL empty. Show that the agent searches first, then opens the pages.
+5. **(2:00-2:20) Proof on AMD.** Show the Token Lab dashboard with the request counter going up, then `results.md` (6/6 on Token Lab) and `results_mi300x_vllm.md` (5/6 on a self-hosted MI300X).
+6. **(2:20-2:30) Close.** "Open models, AMD GPUs, grounded answers. Thank you!"
 
 ## Slide outline (6 slides)
 1. Title: WebScout, with your name and "AMD AI League, Match 4"
 2. Problem: finding specific information on the web is slow and manual
 3. Solution and architecture: the diagram from the README
-4. Why AMD MI300X: one GPU, 30B MoE, about 101 GB KV cache, about 27 concurrent 40K-token requests
-5. Demo and results: screenshot plus the benchmark table
+4. Runs on AMD: self-hosted vLLM on an MI300X (30B MoE on one GPU, about 101 GB KV cache), plus AMD Token Lab for running from any laptop
+5. Results: benchmark 6/6 (Token Lab) and 5/6 (MI300X), with a screenshot of the UI
 6. Next steps: a headless browser (Playwright MCP) for JavaScript-heavy sites, caching, and parallel page fetching
