@@ -1,0 +1,32 @@
+[
+  {
+    "question": "Who created the Python programming language and in what year was it first released?",
+    "url": "https://en.wikipedia.org/wiki/Python_(programming_language)",
+    "expect": ["Guido", "1991"]
+  },
+  {
+    "question": "What open-source license is vLLM released under?",
+    "url": "https://github.com/vllm-project/vllm",
+    "expect": ["Apache"]
+  },
+  {
+    "question": "Which reference MCP server is meant for fetching web content, and what does it convert pages into?",
+    "url": "https://github.com/modelcontextprotocol/servers",
+    "expect": ["Fetch", "markdown"]
+  },
+  {
+    "question": "Which company develops the Qwen3 family of models?",
+    "url": "",
+    "expect": ["Alibaba"]
+  },
+  {
+    "question": "What is the HTTP status code for 'I'm a teapot', and which RFC defined it?",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status",
+    "expect": ["418", "2324"]
+  },
+  {
+    "question": "In which year was the Linux kernel first released, and by whom?",
+    "url": "",
+    "expect": ["1991", "Torvalds"]
+  }
+]
