@@ -24,6 +24,7 @@ import time
 from dataclasses import dataclass, field
 
 from pydantic_ai import Agent
+from pydantic_ai.exceptions import ModelHTTPError
 from pydantic_ai.mcp import MCPServerStdio
 from pydantic_ai.messages import ToolCallPart
 from pydantic_ai.models.openai import OpenAIChatModel
@@ -41,6 +42,7 @@ os.environ.setdefault("no_proxy", "localhost,127.0.0.1")
 API_KEY = os.getenv("OPENAI_API_KEY", "abc-123")
 MODEL_NAME = os.getenv("MODEL_NAME", "Qwen3-30B-A3B")
 MAX_REQUESTS = int(os.getenv("MAX_REQUESTS", "20"))
+RETRIES = int(os.getenv("RETRIES", "3"))  # retries on transient 5xx errors
 LOCAL_TIMEZONE = os.getenv("LOCAL_TIMEZONE", "UTC")
 # "vllm"     : self-hosted vLLM on an AMD MI300X (default)
 # "tokenlab" : AMD Token Lab, open models served on AMD GPUs (needs TOKENLAB_API_KEY)
@@ -166,10 +168,19 @@ async def ask(question: str, url: str = "", agent: Agent | None = None) -> Agent
 
     t0 = time.perf_counter()
     try:
-        async with agent.run_mcp_servers():
-            result = await agent.run(
-                prompt, usage_limits=UsageLimits(request_limit=MAX_REQUESTS)
-            )
+        result = None
+        for attempt in range(1, RETRIES + 2):
+            try:
+                async with agent.run_mcp_servers():
+                    result = await agent.run(
+                        prompt, usage_limits=UsageLimits(request_limit=MAX_REQUESTS)
+                    )
+                break
+            except ModelHTTPError as exc:
+                # Shared endpoints (e.g. Token Lab) can return a transient 5xx: retry.
+                if exc.status_code < 500 or attempt > RETRIES:
+                    raise
+                await asyncio.sleep(5 * attempt)
         return AgentResult(
             question=question,
             start_url=url,

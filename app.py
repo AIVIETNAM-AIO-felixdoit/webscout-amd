@@ -29,10 +29,19 @@ async def run(question: str, url: str):
     if not question.strip():
         return "Please enter a question.", ""
     r = await ask(question, url, AGENT)
-    trace = "\n".join(f"{i}. `{s}`" for i, s in enumerate(r.steps, 1)) or "_no tool calls_"
+    trace = "### Agent trace\n" + (
+        "\n".join(f"{i}. `{s}`" for i, s in enumerate(r.steps, 1)) or "_no tool calls_"
+    )
     trace += f"\n\n**{len(r.steps)} tool calls · {r.seconds:.1f}s · {RUNTIME_LABEL}**"
-    answer = f"**Error:** {r.error}" if r.error else r.answer
-    return answer, trace
+    return (f"**Error:** {r.error}" if r.error else _pretty(r.answer)), trace
+
+
+def _pretty(answer: str) -> str:
+    """Render 'Answer: / Details: / Sources:' as readable markdown blocks."""
+    out = answer.replace("Answer:", "### Answer\n", 1)
+    out = out.replace("Details:", "\n\n**Details:** ", 1)
+    out = out.replace("Sources:", "\n\n**Sources:**\n", 1)
+    return out
 
 
 with gr.Blocks(title="WebScout - Web Retrieval Agent") as demo:
