@@ -6,6 +6,10 @@ It runs fully on open models served on AMD GPUs. It needs no proprietary API, an
 - **Self-hosted:** Qwen3-30B-A3B served by vLLM on an AMD Instinct MI300X. It scored **5/6** on the benchmark (`results_mi300x_vllm.md`).
 - **AMD Token Lab:** Qwen3.8-27B through AMD's OpenAI-compatible API for open models on AMD GPUs. It scored **6/6** (`results.md`), and the live demo uses this runtime.
 
+## Demo video and slides
+- **Demo video (1:51, no audio, captions on screen):** [media/WebScout_demo.mp4](media/WebScout_demo.mp4). It shows two live runs through the Gradio UI: multi-page navigation, and a question with no start URL. The waiting time is sped up.
+- **Slides (PDF):** [media/WebScout_slides.pdf](media/WebScout_slides.pdf)
+
 ## How it works
 
 ```
